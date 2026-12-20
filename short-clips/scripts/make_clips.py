@@ -226,7 +226,7 @@ class Framer:
         bg = (bg * 0.55).astype(np.uint8)
         fw = int(W * zoom); fh = int(self.sh * fw / self.sw)
         fg = cv2.resize(img, (fw, fh))
-        y0 = (H - fh) // 2 - int(H * 0.04)
+        y0 = (H - fh) // 2 - (int(H * 0.04) if fh < H * 0.9 else 0)   # already vertical: fill the frame, no shift
         x0 = (W - fw) // 2
         ys, ye = max(0, y0), min(H, y0 + fh); xs, xe = max(0, x0), min(W, x0 + fw)
         bg[ys:ye, xs:xe] = fg[ys - y0:ye - y0, xs - x0:xe - x0]
