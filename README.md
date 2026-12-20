@@ -32,3 +32,7 @@ Start a new Claude Code session and ask for a video. To install only one skill, 
 - `short-clips` transcribes and edits on your computer. It downloads a speech model once (about 500 MB).
 - `short-clips` works best with one person talking to one camera. Read the captions before you publish: names are sometimes misheard.
 - Remotion is an optional render engine with its own licence. Check its terms if you use it in a company.
+
+## License
+
+[MIT](LICENSE)
