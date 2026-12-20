@@ -52,7 +52,11 @@ def main():
         kw = {"args": ["--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files"]}
         if a.chrome:
             kw["executable_path"] = a.chrome
-        browser = p.chromium.launch(**kw)
+        try:
+            browser = p.chromium.launch(**kw)
+        except Exception:
+            # Some agent sandboxes (Codex on a Mac) block Chromium's helper processes; one process works there.
+            browser = p.chromium.launch(**{**kw, "args": kw["args"] + ["--single-process"]})
         page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         portrait = "true" if a.format == "9:16" else "false"
         page.add_init_script(f"window.__RENDER__=true;window.__PORTRAIT__={portrait};")

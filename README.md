@@ -1,6 +1,6 @@
 # Skill Toolkit
 
-Three skills for Claude Code that make finished videos on your own computer. No video credits and no API keys.
+Three skills for Claude Code and Codex that make finished videos on your own computer. No video credits and no API keys.
 
 | Skill | What it makes | Try saying |
 |---|---|---|
@@ -20,11 +20,22 @@ cp -R skill-toolkit/explainer-video skill-toolkit/stickman-video skill-toolkit/s
 
 Start a new Claude Code session and ask for a video. To install only one skill, copy only its folder.
 
+### Codex
+
+Codex reads the same skills from a different folder:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -R skill-toolkit/explainer-video skill-toolkit/stickman-video skill-toolkit/short-clips ~/.agents/skills/
+```
+
+Start a new Codex session. Codex keeps internet access off by default, so allow it when asked: the narration, and the speech model on first use, come from the internet.
+
 ## Requirements
 
 - Python 3 and [ffmpeg](https://ffmpeg.org) (on a Mac: `brew install ffmpeg`)
-- The Python packages each skill needs. Claude checks for them on first use; the list is in the Setup section of each `SKILL.md`.
-- If `pip install` answers "externally managed environment", ask Claude to install the packages in a virtual environment.
+- The Python packages each skill needs. Claude or Codex checks for them on first use; the list is in the Setup section of each `SKILL.md`.
+- If `pip install` answers "externally managed environment", ask it to install the packages in a virtual environment.
 
 ## Good to know
 
