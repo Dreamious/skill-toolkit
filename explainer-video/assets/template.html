@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Explainer</title>
+<!--
+  Explainer template. Copy to <project>/index.html, then replace the scenes.
+  RULES
+  - One <section class="scene" data-id="sNN"> per scene in script.json, same ids.
+  - Animate with the a-* classes below. Set --d (delay in seconds) RELATIVE TO THE SCENE START.
+  - Never use setTimeout, setInterval, Date.now or Math.random for motion: the renderer seeks
+    every frame, so only CSS animations and data-count are deterministic.
+  - Use only local files or inline SVG. No CDN fonts or scripts (render may run offline).
+  - Keep text inside the safe box (.stage has the padding).
+  Preview: open this file in a browser after tts.py has written timeline.js. Space = play/pause.
+-->
+<style>
+:root{
+  --W:1920px; --H:1080px;              /* render.py overrides these for 9:16 */
+  --bg:#0f1226; --bg2:#1a1f3d; --ink:#f4f1ea; --muted:#a9b0d6;
+  --c1:#ffcc4d; --c2:#4dd6ff; --c3:#ff6b8b; --c4:#7cf29c;
+  --font:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg);font-family:var(--font);color:var(--ink)}
+.scene{position:absolute;inset:0;visibility:hidden;
+  background:radial-gradient(120% 90% at 20% 10%,var(--bg2),var(--bg));}
+.scene.on{visibility:visible}
+.stage{position:absolute;inset:0;padding:7% 8% 18%;display:flex;flex-direction:column;justify-content:center;gap:3%}
+.portrait .stage{padding:12% 7% 30%}
+
+/* type */
+.kicker{font-size:calc(var(--H)*.03);letter-spacing:.18em;text-transform:uppercase;color:var(--c2);font-weight:700}
+.title{font-size:calc(var(--H)*.085);line-height:1.05;font-weight:800}
+.portrait .title{font-size:calc(var(--W)*.1)}
+.big{font-size:calc(var(--H)*.16);font-weight:900;line-height:1;color:var(--c1)}
+.body{font-size:calc(var(--H)*.04);line-height:1.35;color:var(--muted);max-width:28ch}
+.hl{color:var(--c1)} .hl2{color:var(--c2)} .hl3{color:var(--c3)}
+.row{display:flex;gap:4%;align-items:center} .col{display:flex;flex-direction:column;gap:2%}
+.card{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:28px;padding:4%;flex:1}
+.icon{width:calc(var(--H)*.14);height:calc(var(--H)*.14)}
+.bar{height:calc(var(--H)*.05);border-radius:12px;background:var(--c2);transform-origin:left center}
+
+/* ---- LOOK PRESETS: set classes on the body tag, e.g. class="bg-night font-clean" ---- */
+body.bg-night{}                                                    /* default palette above */
+body.bg-paper{--bg:#f6f1e7;--bg2:#ece4d4;--ink:#1d1b16;--muted:#5c574b;--c1:#e4572e;--c2:#2e86ab;--c3:#f2a541;--c4:#3bb273}
+body.bg-neon{--bg:#07070c;--bg2:#16162a;--c1:#00f5d4;--c2:#f15bb5;--c3:#fee440;--c4:#9b5de5}
+body.bg-blue{--bg:#0b2545;--bg2:#13315c;--c1:#ffd166;--c2:#8da9c4;--c3:#ef476f;--c4:#eef4ed}
+body.bg-white{--bg:#ffffff;--bg2:#f1f3f6;--ink:#111827;--muted:#4b5563;--c1:#2563eb;--c2:#f59e0b;--c3:#ef4444;--c4:#10b981}
+body.bg-solid{--bg2:var(--bg)}                                     /* flat colour: set --bg */
+body.bg-grid .scene{background:linear-gradient(#ffffff10 2px,transparent 2px) 0 0/64px 64px,linear-gradient(90deg,#ffffff10 2px,transparent 2px) 0 0/64px 64px,var(--bg)}
+body.bg-paper #cap,body.bg-white #cap{color:var(--ink);text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 3px #fff}
+body.font-clean{--font:"Avenir Next","Helvetica Neue","Segoe UI",Arial,sans-serif}
+body.font-bold{--font:"Futura","Avenir Next Condensed","Arial Black","Segoe UI Black",sans-serif}
+body.font-hand{--font:"Marker Felt","Chalkboard SE","Comic Sans MS","Segoe Print",cursive}
+body.font-serif{--font:"Georgia","Iowan Old Style","Times New Roman",serif}
+body.font-mono{--font:"SF Mono","Menlo","Consolas",monospace}
+/* custom font: copy the .ttf/.otf into the project and add
+   @font-face{font-family:"Brand";src:url("brand.ttf")}  body{--font:"Brand",sans-serif} */
+
+/* captions */
+#cap{position:absolute;left:6%;right:6%;bottom:6%;text-align:center;font-weight:800;
+  font-size:calc(min(var(--W),var(--H))*.052);line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.8);z-index:10}
+.portrait #cap{bottom:22%}
+#cap b{color:var(--c1);font-weight:900}
+
+/* animation kit: add class + style="--d:1.2s". ONE a-* class per element
+   (two would overwrite each other): nest a wrapper div to combine, e.g. pop + float. */
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes slideL{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--len,1000)}to{stroke-dashoffset:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zoomSlow{from{transform:scale(1)}to{transform:scale(1.12)}}
+.a-fadeUp{animation:fadeUp .7s var(--ease) var(--d,0s) both}
+.a-fadeIn{animation:fadeIn .6s ease var(--d,0s) both}
+.a-pop{animation:pop .6s var(--ease) var(--d,0s) both}
+.a-slideL{animation:slideL .7s var(--ease) var(--d,0s) both}
+.a-slideR{animation:slideR .7s var(--ease) var(--d,0s) both}
+.a-grow{animation:grow 1s var(--ease) var(--d,0s) both}
+.a-draw{stroke-dasharray:var(--len,1000);animation:draw 1.4s ease var(--d,0s) both}
+.a-float{animation:float 3s ease-in-out var(--d,0s) infinite}
+.a-spin{animation:spin 6s linear var(--d,0s) infinite}
+.a-zoom{animation:zoomSlow var(--dur,8s) linear var(--d,0s) both}
+
+body.no-cap #cap{display:none}   /* captions off */
+#hud{position:fixed;top:8px;left:8px;font:14px monospace;color:#fff8;z-index:99}
+</style>
+<script src="timeline.js"></script>
+</head>
+<body class="bg-night font-clean">
+
+<!-- ===== SCENES: replace everything between these markers ===== -->
+<section class="scene" data-id="s01">
+  <div class="stage">
+    <div class="kicker a-fadeIn">Why does it happen?</div>
+    <div class="title a-fadeUp" style="--d:.3s">Why is the <span class="hl">sky</span> blue?</div>
+    <div class="a-pop" style="--d:.8s"><svg class="icon a-float" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#ffcc4d"/></svg></div>
+  </div>
+</section>
+<section class="scene" data-id="s02">
+  <div class="stage">
+    <div class="big"><span data-count="71" data-d=".2" data-dur="1.2">0</span>%</div>
+    <div class="body a-fadeUp" style="--d:.6s">of people <span class="hl2">never ask</span>.</div>
+    <div class="bar a-grow" style="--d:1s;width:70%"></div>
+  </div>
+</section>
+<!-- ===== END SCENES ===== -->
+
+<div id="cap"></div>
+<div id="hud"></div>
+<audio id="vo" src="narration.wav" preload="auto"></audio>
+
+<script>
+(function(){
+  const TL = window.TIMELINE || {total:6, scenes:[{id:"s01",start:0,duration:3,words:[]},{id:"s02",start:3,duration:3,words:[]}]};
+  const RENDER = !!window.__RENDER__;
+  if (window.__PORTRAIT__) document.body.classList.add("portrait");
+  const byId = Object.fromEntries(TL.scenes.map(s=>[s.id,s]));
+  const sections = [...document.querySelectorAll("section.scene")];
+
+  // 1) shift every animation inside a scene by that scene's start time
+  sections.forEach(sec=>{
+    const s = byId[sec.dataset.id];
+    if(!s){ console.warn("scene not in timeline:", sec.dataset.id); return; }
+    sec._s = s;
+    sec.classList.add("on");                       // make styles resolve so animations exist
+    sec.getAnimations({subtree:true}).forEach(a=>{
+      const tm = a.effect.getTiming();
+      a.effect.updateTiming({delay:(tm.delay||0)+s.start*1000});
+      a.pause();
+    });
+    sec.classList.remove("on");
+  });
+  const counters = [...document.querySelectorAll("[data-count]")].map(el=>{
+    const sec = el.closest("section.scene");
+    return {el, s:sec && sec._s, to:+el.dataset.count, d:+(el.dataset.d||0), dur:+(el.dataset.dur||1),
+            dec:(el.dataset.count.split(".")[1]||"").length};
+  });
+
+  // 2) captions: groups of up to 5 words, never crossing a scene
+  const caps = [];
+  TL.scenes.forEach(s=>{
+    const w = s.words||[];
+    for(let i=0;i<w.length;i+=5){
+      const g=w.slice(i,i+5);
+      caps.push({start:g[0].start, end:(w[i+5]?w[i+5].start:g[g.length-1].end+0.25), words:g});
+    }
+  });
+  const capEl = document.getElementById("cap");
+  const hud = document.getElementById("hud");
+  const ease = x=>1-Math.pow(1-x,3);
+
+  function seek(t){
+    const ms = t*1000;
+    sections.forEach(sec=>{
+      const s=sec._s; if(!s) return;
+      const on = t>=s.start && t<s.start+s.duration;
+      sec.classList.toggle("on", on);
+    });
+    document.getAnimations().forEach(a=>{ a.pause(); a.currentTime = ms; });
+    counters.forEach(c=>{
+      if(!c.s) return;
+      const p = Math.min(1,Math.max(0,(t-c.s.start-c.d)/c.dur));
+      c.el.textContent = (c.to*ease(p)).toLocaleString(document.documentElement.lang||"en",{minimumFractionDigits:c.dec,maximumFractionDigits:c.dec});
+    });
+    const c = caps.find(c=>t>=c.start && t<c.end);
+    capEl.innerHTML = c ? c.words.map(w=>t>=w.start&&t<w.end+0.05?`<b>${w.word}</b>`:w.word).join(" ") : "";
+    if(!RENDER) hud.textContent = t.toFixed(2)+"s / "+TL.total.toFixed(1)+"s";
+  }
+  window.__seek = seek;
+  window.__total = TL.total;
+  seek(0);
+
+  // 3) preview mode: play in real time with the narration
+  if(!RENDER){
+    const vo=document.getElementById("vo"); let playing=false, t0=0, base=0;
+    function loop(){ if(!playing) return; const t=base+(performance.now()-t0)/1000;
+      if(t>=TL.total){playing=false;vo.pause();return;} seek(t); requestAnimationFrame(loop); }
+    document.addEventListener("keydown",e=>{ if(e.code!=="Space") return; e.preventDefault();
+      if(playing){playing=false;base+=(performance.now()-t0)/1000;vo.pause();}
+      else{ if(base>=TL.total) base=0; playing=true;t0=performance.now();vo.currentTime=base;vo.play().catch(()=>{});loop(); } });
+    hud.textContent="Space = play";
+  }
+})();
+</script>
+</body>
+</html>
